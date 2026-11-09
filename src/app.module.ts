@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { SkillEntity } from './skill/entities/skill.entity';
+import { SkillModule } from './skill/skill.module';
 
 @Module({
   imports: [
@@ -10,10 +12,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
         url: configService.get<string>('DATABASE_URL'),
-        entities: [],
+        entities: [SkillEntity],
         synchronize: true,
       }),
     }),
+    SkillModule,
   ],
 })
 export class AppModule {}
