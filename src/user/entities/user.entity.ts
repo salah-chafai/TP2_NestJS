@@ -1,5 +1,6 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { TimestampEntity } from '../../common/entities/timestamp.entity';
+import { CvEntity } from '../../cv/entities/cv.entity';
 
 @Entity('users')
 export class UserEntity extends TimestampEntity {
@@ -14,4 +15,7 @@ export class UserEntity extends TimestampEntity {
 
   @Column()
   password: string;
+
+  @OneToMany(() => CvEntity, (cv) => cv.user)
+  cvs: CvEntity[];
 }
