@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { UniqueViolationFilter } from './common/filters/unique-violation.filter';
 import { CvEntity } from './cv/entities/cv.entity';
 import { CvModule } from './cv/cv.module';
 import { SkillEntity } from './skill/entities/skill.entity';
@@ -24,5 +26,6 @@ import { UserModule } from './user/user.module';
     SkillModule,
     CvModule,
   ],
+  providers: [{ provide: APP_FILTER, useClass: UniqueViolationFilter }],
 })
 export class AppModule {}
