@@ -1,5 +1,6 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthMiddleware } from '../common/middlewares/auth.middleware';
 import { TodoEntity } from './entities/todo.entity';
 import { TodoController } from './todo.controller';
 import { TodoService } from './todo.service';
@@ -9,4 +10,8 @@ import { TodoService } from './todo.service';
   controllers: [TodoController],
   providers: [TodoService],
 })
-export class TodoModule {}
+export class TodoModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(AuthMiddleware).forRoutes(TodoController);
+  }
+}

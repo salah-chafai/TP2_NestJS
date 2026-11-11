@@ -8,7 +8,9 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Req,
 } from '@nestjs/common';
+import type { RequestWithUserId } from '../common/middlewares/auth.middleware';
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
 import { TodoService } from './todo.service';
@@ -18,8 +20,8 @@ export class TodoController {
   constructor(private readonly service: TodoService) {}
 
   @Post()
-  create(@Body() dto: CreateTodoDto) {
-    return this.service.create(dto);
+  create(@Body() dto: CreateTodoDto, @Req() req: RequestWithUserId) {
+    return this.service.createForUser(dto, req.userId!);
   }
 
   @Get()
@@ -33,13 +35,17 @@ export class TodoController {
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateTodoDto) {
-    return this.service.update(id, dto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateTodoDto,
+    @Req() req: RequestWithUserId,
+  ) {
+    return this.service.updateForUser(id, dto, req.userId!);
   }
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.service.remove(id);
+  remove(@Param('id', ParseIntPipe) id: number, @Req() req: RequestWithUserId) {
+    return this.service.removeForUser(id, req.userId!);
   }
 }

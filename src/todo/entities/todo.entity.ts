@@ -15,4 +15,7 @@ export class TodoEntity extends TimestampEntity {
 
   @Column({ type: 'enum', enum: TodoStatus, default: TodoStatus.Waiting })
   status: TodoStatus;
+
+  @Column()
+  userId: number;
 }
