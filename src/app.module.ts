@@ -7,6 +7,8 @@ import { CvEntity } from './cv/entities/cv.entity';
 import { CvModule } from './cv/cv.module';
 import { SkillEntity } from './skill/entities/skill.entity';
 import { SkillModule } from './skill/skill.module';
+import { TodoEntity } from './todo/entities/todo.entity';
+import { TodoModule } from './todo/todo.module';
 import { UserEntity } from './user/entities/user.entity';
 import { UserModule } from './user/user.module';
 
@@ -18,13 +20,14 @@ import { UserModule } from './user/user.module';
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
         url: configService.get<string>('DATABASE_URL'),
-        entities: [UserEntity, CvEntity, SkillEntity],
+        entities: [UserEntity, CvEntity, SkillEntity, TodoEntity],
         synchronize: true,
       }),
     }),
     UserModule,
     SkillModule,
     CvModule,
+    TodoModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: UniqueViolationFilter }],
 })
