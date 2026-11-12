@@ -1,15 +1,20 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UserEntity } from '../user/entities/user.entity';
 import { DEFAULT_ROLE } from '../user/roles';
 import { UserService } from '../user/user.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { JwtPayload } from './interfaces/jwt-payload.interface';
 import { PublicUser } from './interfaces/public-user.interface';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly userService: UserService) {}
+  constructor(
+    private readonly userService: UserService,
+    private readonly jwtService: JwtService,
+  ) {}
 
   // Les doublons username / email sont rejetés par les contraintes unique et convertis en 409 par UniqueViolationFilter.
   async register({ username, email, password }: RegisterDto): Promise<PublicUser> {
@@ -31,8 +36,14 @@ export class AuthService {
     return user;
   }
 
-  async login(dto: LoginDto): Promise<PublicUser> {
-    const { id, username, email, role } = await this.validateCredentials(dto);
-    return { id, username, email, role };
+  async login(dto: LoginDto): Promise<{ access_token: string }> {
+    const user = await this.validateCredentials(dto);
+    const payload: JwtPayload = {
+      userId: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+    };
+    return { access_token: this.jwtService.sign(payload) };
   }
 }
