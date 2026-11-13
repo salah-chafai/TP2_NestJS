@@ -26,4 +26,8 @@ export class UserService extends CrudService<UserEntity> {
       .where('user.username = :username', { username })
       .getOne();
   }
+
+  updateRole(id: number, role: string): Promise<UserEntity> {
+    return this.update(id, { role });
+  }
 }
