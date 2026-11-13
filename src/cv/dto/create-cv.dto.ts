@@ -40,10 +40,6 @@ export class CreateCvDto {
   @IsNotEmpty({ message: messages.path })
   path: string;
 
-  @Type(() => Number)
-  @IsInt({ message: messages.userId })
-  userId: number;
-
   @IsOptional()
   @IsArray({ message: messages.skillIds })
   @IsInt({ each: true, message: messages.skillIds })
