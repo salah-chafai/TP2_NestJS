@@ -7,15 +7,16 @@ import {
   randNumber,
   randUserName,
 } from '@ngneat/falso';
-import * as bcrypt from 'bcrypt';
 import { AppModule } from '../app.module';
+import { AuthService } from '../auth/auth.service';
 import { CvService } from '../cv/cv.service';
 import { SkillEntity } from '../skill/entities/skill.entity';
 import { SkillService } from '../skill/skill.service';
-import { UserEntity } from '../user/entities/user.entity';
+import { ADMIN_ROLE } from '../user/roles';
 import { UserService } from '../user/user.service';
 
 const SEED_PASSWORD = 'Password123!';
+const ADMIN_USERNAME = 'admin';
 const USERS_COUNT = 5;
 const CVS_COUNT = 20;
 const SKILL_DESIGNATIONS = [
@@ -46,20 +47,33 @@ function uniqueCin(usedCins: Set<number>): number {
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);
   try {
+    const authService = app.get(AuthService);
     const userService = app.get(UserService);
     const skillService = app.get(SkillService);
     const cvService = app.get(CvService);
 
-    if ((await skillService.findAll()).length) {
+    if (await userService.findByUsername(ADMIN_USERNAME)) {
       console.log('La base est déjà initialisée, seed ignoré.');
       return;
     }
 
-    const password = await bcrypt.hash(SEED_PASSWORD, 10);
-    const users: UserEntity[] = [];
+    const admin = await authService.register({
+      username: ADMIN_USERNAME,
+      email: 'admin@tp2.local',
+      password: SEED_PASSWORD,
+    });
+    await userService.updateRole(admin.id, ADMIN_ROLE);
+
+    const users = [];
     for (let index = 1; index <= USERS_COUNT; index++) {
       const username = `${randUserName()}${index}`.slice(0, 50);
-      users.push(await userService.create({ username, email: `${username}@tp2.local`, password }));
+      users.push(
+        await authService.register({
+          username,
+          email: `${username}@tp2.local`,
+          password: SEED_PASSWORD,
+        }),
+      );
     }
 
     const skills: SkillEntity[] = [];
@@ -86,7 +100,7 @@ async function bootstrap() {
     }
 
     console.log(
-      `Seed terminé : ${users.length} utilisateurs, ${skills.length} skills, ${CVS_COUNT} cvs. ` +
+      `Seed terminé : 1 admin, ${users.length} utilisateurs, ${skills.length} skills, ${CVS_COUNT} cvs. ` +
         `Mot de passe de tous les comptes : ${SEED_PASSWORD}`,
     );
   } finally {
