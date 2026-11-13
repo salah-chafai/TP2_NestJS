@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { OwnedCrudService } from '../common/crud/owned-crud.service';
 import { SkillService } from '../skill/skill.service';
 import { UserEntity } from '../user/entities/user.entity';
+import { isAdmin } from '../user/roles';
 import { CreateCvDto } from './dto/create-cv.dto';
 import { UpdateCvDto } from './dto/update-cv.dto';
 import { CvEntity } from './entities/cv.entity';
@@ -26,11 +27,12 @@ export class CvService extends OwnedCrudService<CvEntity> {
   }
 
   findAllForUser(user: UserEntity): Promise<CvEntity[]> {
+    if (isAdmin(user)) return this.findAll();
     return this.repository.find({ where: { userId: user.id } });
   }
 
   findOneForUser(id: number, user: UserEntity): Promise<CvEntity> {
-    return this.findOwned(id, user.id);
+    return isAdmin(user) ? this.findOne(id) : this.findOwned(id, user.id);
   }
 
   async updateForUser(
