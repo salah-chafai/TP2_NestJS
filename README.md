@@ -41,3 +41,10 @@ npm test
 npm run test:e2e   # DATABASE_URL doit pointer vers une base de test, elle est vidée
 npm run lint
 ```
+
+## Structure
+
+- `src/` : code de l'application, un dossier par module (`auth`, `cv`, `skill`, `user`, `todo`) et `common` pour le code partagé
+- `src/commands/` : seeder
+- `test/` : tests e2e
+- `.env.example` : exemple de configuration
