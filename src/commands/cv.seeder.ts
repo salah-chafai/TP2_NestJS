@@ -71,16 +71,18 @@ async function bootstrap() {
     for (let index = 0; index < CVS_COUNT; index++) {
       const firstname = randFirstName();
       const name = randLastName();
-      await cvService.createWithSkills({
-        name,
-        firstname,
-        age: randNumber({ min: 20, max: 60 }),
-        cin: uniqueCin(usedCins),
-        job: randJobTitle(),
-        path: `uploads/cvs/${firstname}-${name}.pdf`.toLowerCase().replace(/\s+/g, '-'),
-        skillIds: randomSkillIds(skills),
-        userId: users[index % users.length].id,
-      });
+      await cvService.createForUser(
+        {
+          name,
+          firstname,
+          age: randNumber({ min: 20, max: 60 }),
+          cin: uniqueCin(usedCins),
+          job: randJobTitle(),
+          path: `uploads/cvs/${firstname}-${name}.pdf`.toLowerCase().replace(/\s+/g, '-'),
+          skillIds: randomSkillIds(skills),
+        },
+        users[index % users.length],
+      );
     }
 
     console.log(

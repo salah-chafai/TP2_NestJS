@@ -9,5 +9,4 @@ export const validationMessages = {
   jobLength: 'Le métier doit contenir entre 2 et 100 caractères.',
   path: 'Le chemin du fichier est obligatoire.',
   skillIds: 'Les skills doivent être un tableau d’identifiants entiers.',
-  userId: "L'identifiant du user doit être un entier.",
 };
